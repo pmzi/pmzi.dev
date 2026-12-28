@@ -64,6 +64,6 @@ export function resumeHTML() {
     <ul>${order.map(id => `<li><i>${ROLES[id].year}</i><span><b>${ROLES[id].name}.</b> ${ROLES[id].text} ${MORE[id] || ''}</span></li>`).join('')}</ul>${linksHTML()}</section>`;
 }
 
-export const stepsHTML = () => STEPS.map((c, i) => `<section class="step" id="${c.id}" style="--accent:${c.accent}"><p class="kicker">${c.kicker}</p>
+export const stepsHTML = () => STEPS.map((c, i) => `<section class="step${i ? '' : ' on'}" id="${c.id}" style="--accent:${c.accent}"><p class="kicker">${c.kicker}</p>
   <${i ? 'h2' : 'h1'}>${c.title}</${i ? 'h2' : 'h1'}>${c.body}</section>`).join('');
 export const railHTML = () => STEPS.map((c, i) => `<button aria-label="${c.name}" class="${i === STEPS.length - 1 ? 'gap' : ''}"><span>${c.name}</span></button>`).join('');
