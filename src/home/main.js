@@ -1,14 +1,12 @@
 // @ts-nocheck
 // Home page: one swarm of light, one flick per scene. The text lives in content.js.
 import * as THREE from 'three';
-import { feature } from 'topojson-client';
-import { geoEquirectangular, geoPath } from 'd3-geo';
-import landUrl from 'world-atlas/land-110m.json?url';
+import { keyboard } from './keyboard.js';
 import { createStage, reduced, isNarrow, clamp } from './stage.js';
 import { STEPS } from './content.js';
-import { cloud, speed, apart, people, quests, shopify, at, QUEST, SCALE, SPOT } from './shapes.js';
+import { speed, apart, people, quests, shopify, at, QUEST, SCALE, SPOT } from './shapes.js';
 
-const GLOBE = 0, SHOP = 1, SPEED = 2, APART = 3, PEOPLE = 4, QUESTS = 5;
+const KEYBOARD = 0, SHOP = 1, SPEED = 2, APART = 3, PEOPLE = 4, QUESTS = 5;
 
 /* ── Text, rail, resume ── */
 const cards = [...document.querySelectorAll('.step')], rail = [...document.querySelectorAll('.rail button')], dialog = document.querySelector('dialog');
@@ -134,14 +132,10 @@ if (st) {
   const { scene, camera, pointer } = st;
   scene.background = new THREE.Color('#05060b');
   const N = isNarrow() ? 18000 : 44000;
-  const R = Math.random, TAU = Math.PI * 2;
-
-  const RAD = 3.2;
-  const ll = (lat, lon, r = RAD) => { const p = lat * Math.PI / 180, l = lon * Math.PI / 180; return new THREE.Vector3(Math.cos(p) * Math.sin(l), Math.sin(p), Math.cos(p) * Math.cos(l)).multiplyScalar(r); };
-
+  const R = Math.random;
   await document.fonts.load('700 40px "JetBrains Mono"').catch(() => {});
-  const world = cloud(N, STEPS[GLOBE].accent, () => new THREE.Vector3().randomDirection().multiplyScalar(RAD).toArray());
-  const shapes = [world, shopify(N), speed(N), apart(N), people(N), quests(N)];
+  const board = keyboard(N, STEPS[KEYBOARD].accent);
+  const shapes = [board.points, shopify(N), speed(N), apart(N), people(N), quests(N)];
   // How each scene's moving parts move: [x, y, z, rotation] around a pivot. Part 0 is always still.
   const PARTS = 16, O = [0, 0, 0, 0], V0 = at(500, 500);
   const still = { pivots: [], move: () => [] };
@@ -246,28 +240,10 @@ if (st) {
     uni.k.value = instant || reduced ? 1 : 0;
   };
 
-  // globe dressing: dark core, rim light, arcs with comets
-  const globe = new THREE.Group(); hub.add(globe);
-  const core = new THREE.Mesh(new THREE.SphereGeometry(RAD * .985, 64, 64), new THREE.MeshBasicMaterial({ color: '#081018' }));
-  const rim = new THREE.Mesh(new THREE.SphereGeometry(RAD * 1.13, 64, 64), new THREE.ShaderMaterial({
-    side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, uniforms: { o: { value: 0 } },
-    vertexShader: 'varying vec3 n;varying vec3 v;void main(){n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
-    fragmentShader: 'uniform float o;varying vec3 n;varying vec3 v;void main(){float f=pow(clamp(-dot(n,v),0.,1.),2.5);gl_FragColor=vec4(.25,.8,.75,f*o*1.4);}',
-  }));
-  globe.add(core, rim);
-  const TEH = [35.7, 51.4], YVR = [49.28, -123.12];
-  const arcs = [[TEH, YVR, '#ffc53d'], ...[[51.5, -.1], [35.7, 139.7], [-33.9, 151.2], [-23.5, -46.6], [1.35, 103.8]].map(to => [YVR, to, '#6fe0c4'])].map(([a, b, color], i) => {
-    const A = ll(...a, 1), B = ll(...b, 1), ang = A.angleTo(B), axis = new THREE.Vector3().crossVectors(A, B).normalize();
-    const pts = [...Array(80)].map((_, j) => { const f = j / 79; return A.clone().applyAxisAngle(axis, ang * f).multiplyScalar(RAD * (1.005 + Math.sin(f * Math.PI) * ang * .11)); });
-    const curve = new THREE.CatmullRomCurve3(pts);
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 90, i ? .008 : .02, 6), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0 }));
-    const comet = new THREE.Mesh(new THREE.SphereGeometry(i ? .045 : .08), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
-    globe.add(tube, comet); return { curve, tube, comet, i };
-  });
-  [TEH, YVR].forEach(c => { const m = new THREE.Mesh(new THREE.SphereGeometry(.07), new THREE.MeshBasicMaterial({ color: '#ffe3a0' })); m.position.copy(ll(...c, RAD * 1.01)); globe.add(m); });
-
-  // face the middle of the Tehran -> Vancouver great circle (over the pole)
-  const home = new THREE.Quaternion().setFromUnitVectors(ll(...TEH, 1).add(ll(...YVR, 1)).normalize(), new THREE.Vector3(0, 0, 1));
+  hub.add(board.mesh);
+  const keyLight = new THREE.DirectionalLight('#f1f6ff', 1.5);
+  keyLight.position.set(-3, 5, 6);
+  scene.add(keyLight, new THREE.HemisphereLight('#e7faff', '#819bba', .8));
 
   // point at a side quest and the other three step back
   document.querySelectorAll('.quest').forEach(el => {
@@ -278,28 +254,14 @@ if (st) {
   let hovering = false;
   addEventListener('pointermove', e => (hovering = e.pointerType === 'mouse'));
   document.addEventListener('pointerleave', () => (hovering = false));
-  let dragX = 0, dragging = null, g = 0, dist = 13.5;
+  let dragX = 0, dragging = null, g = fromHash() === KEYBOARD ? 1 : 0, dist = isNarrow() ? 24 : 13.5;
   addEventListener('pointerdown', e => { if (e.target.id === 'gl') dragging = e.clientX; });
   addEventListener('pointermove', e => { if (dragging !== null) { dragX += (e.clientX - dragging) * .006; dragging = e.clientX; } });
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => (dragging = null));
 
-  // replace the plain sphere with real coastlines once loaded
-  fetch(landUrl).then(r => r.json()).then(topo => {
-    const W = 720, H = 360, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const cx = cv.getContext('2d', { willReadFrequently: true });
-    cx.beginPath(); geoPath(geoEquirectangular().scale(W / TAU).translate([W / 2, H / 2]), cx)(feature(topo, topo.objects.land)); cx.fill();
-    const px = cx.getImageData(0, 0, W, H).data;
-    for (let i = 0; i < N; i++) {
-      let lat, lon;
-      do { lon = R() * 360 - 180; lat = Math.asin(R() * 2 - 1) * 180 / Math.PI; }
-      while (!px[((Math.min(H - 1, ((90 - lat) / 180 * H) | 0)) * W + ((lon + 180) / 360 * W | 0)) * 4 + 3]);
-      world.pos.set(ll(lat, lon).toArray(), i * 3);
-    }
-    if (target === GLOBE) put(B, world);
-  });
-
   go(fromHash(), true);
   let tilt = 0;
+  const keyboardRotation = new THREE.Euler(0, 0, 0, 'YXZ');
   const RIGHT = new THREE.Vector3(1, 0, 0), pitchQ = new THREE.Quaternion();
   const spinQ = new THREE.Quaternion(), flatQ = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
   const pose = (m, mu, vu, t) => { const v = m.move(t); for (let i = 0; i < PARTS; i++) { mu.value[i].fromArray(v[i] || O); vu.value[i].copy(m.pivots[i] || V0); } };
@@ -308,24 +270,26 @@ if (st) {
     uni.k.value = Math.min(1, uni.k.value + dt / .95); uni.time.value = t;
     pose(leaving, uni.ma, uni.va, t); pose(motionOf(target), uni.mb, uni.vb, t);
     const ease = reduced ? 1 : 1 - Math.pow(.006, dt);
-    g += ((target === GLOBE ? 1 : 0) - g) * ease;
-    globe.visible = g > .02; rim.material.uniforms.o.value = g; core.scale.setScalar(Math.max(.001, g));
+    g += ((target === KEYBOARD ? 1 : 0) - g) * ease;
+    const opacity = target === KEYBOARD ? clamp((uni.k.value - .55) / .45, 0, 1) : Math.max(0, 1 - uni.k.value * 4) * g;
     const turn = target === SPEED ? .25 : .13, torn = target === APART ? open(t) : 0, hit = target === APART ? boom(t) : 0;
-    st.bloomPass.strength = .6 + hit * 1.1; st.grade.uniforms.ca.value = .0016 + hit * .012;
+    st.bloomPass.strength = .6 - .4 * g + hit * 1.1; st.bloomPass.threshold = .15 + .5 * g; st.grade.uniforms.ca.value = .0016 + hit * .012;
     for (let i = 0; i < PARTS; i++) uni.gain.value[i] += (((target !== QUESTS && target !== SHOP) || focus < 0 || Math.floor(i / QUEST) === focus ? 1 : .22) - uni.gain.value[i]) * ease;
     if (target === APART) { uni.gain.value[10] = clamp(torn, 0, 1) * .4; uni.gain.value[11] = clamp(torn, 0, 1) * (1.5 + (reduced ? 0 : Math.sin(t * 9) * .35)); }
     tilt += (torn - tilt) * ease;
     flatQ.setFromAxisAngle(UP, Math.sin(t * .45) * turn + pointer.x * .2 + tilt * .27).premultiply(pitchQ.setFromAxisAngle(RIGHT, tilt * .12));
-    spinQ.setFromAxisAngle(UP, dragX + Math.sin(t * .15) * .2).multiply(home);
+    spinQ.setFromEuler(keyboardRotation.set(-.57 + pointer.y * .12, .18 + dragX + pointer.x * .16 + Math.sin(t * .45) * .09, .32));
     hub.quaternion.copy(flatQ).slerp(spinQ, g);
-    arcs.forEach(({ curve, tube, comet, i }) => { tube.material.opacity = g * (i ? .5 : .95); comet.position.copy(curve.getPoint((t * (i ? .18 : .1) + i * .21) % 1)); comet.visible = g > .6; });
+    const fit = Math.min(1, camera.aspect * (isNarrow() ? 1.66 : .50));
+    hub.scale.setScalar(1 + (fit - 1) * g);
     dist += ((isNarrow() ? 24 : 13.5) * (1 + tilt * .16) - dist) * ease; camera.position.set(0, 0, dist); camera.lookAt(0, 0, 0);
     const h = Math.tan(19 * Math.PI / 180) * dist, w = h * camera.aspect;
     // the button's place on screen, as a point in the scene
     const b = openBtn.getBoundingClientRect(), hx = (b.x + b.width / 2) / innerWidth * 2 - 1, hy = 1 - (b.y + b.height / 2) / innerHeight * 2;
     uni.hole.value.set(hx * w - (isNarrow() ? 0 : w * .4), hy * h - (isNarrow() ? h * .4 : 0), 0);
     const sk = uni.suck; sk.value = suckTo ? Math.min(1, sk.value + dt / .6) : Math.max(0, sk.value - dt / .7);
-    globe.scale.setScalar(Math.max(.001, 1 - sk.value * 1.6));
+    board.mesh.material.opacity = opacity * Math.max(0, 1 - sk.value * 5);
+    board.mesh.visible = board.mesh.material.opacity > .01;
     if (!hovering) uni.mouse.value.set(99, 99, 0);
     else uni.mouse.value.set(pointer.x * w - (isNarrow() ? 0 : w * .4), pointer.y * h - (isNarrow() ? h * .4 : 0), 0);
   });

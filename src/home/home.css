@@ -45,6 +45,7 @@ dialog{border:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;
 dialog .resume{min-height:100%}
 dialog .close{position:fixed;z-index:3;top:14px;right:14px;background:#181611;color:#fff;touch-action:manipulation}
 .step{width:min(520px,calc(100% - 32px))}
+@media (min-width:761px){main .step:first-child{max-width:39vw}}
 .stat{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
 .stat strong{display:block;font:800 clamp(30px,3.1vw,46px)/1.02 var(--display);letter-spacing:-.02em;color:var(--accent)}
 .stat p{grid-column:1/-1;font-size:16px;line-height:1.45;margin-top:5px}
