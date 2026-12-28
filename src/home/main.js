@@ -42,6 +42,28 @@ dialog.querySelector('.close').onclick = () => resume(false);
 dialog.addEventListener('cancel', e => { e.preventDefault(); resume(false); });
 if (location.hash === '#resume') dialog.showModal();   // links to the previous home page
 
+/* In-app browsers (X, Telegram) sit in a sheet that treats a swipe on an unscrollable page as "close me".
+   So on touch screens the page really scrolls, over an empty track. Everything visible is fixed, so this never
+   shows: swipes still pick the scene below. At rest the track sits in its middle, with room both ways, except on
+   the first scene, where it sits at the top so pulling down does what the app expects. */
+const native = matchMedia('(pointer: coarse)').matches;
+let touching = false, settleTimer = 0;
+const settle = () => {
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => {
+    const top = step > 0 ? Math.round((document.documentElement.scrollHeight - innerHeight) / 2) : 0;
+    if (!touching && Math.abs(scrollY - top) > 1) scrollTo({ top, behavior: 'instant' });
+  }, 160);   // after the momentum has died down
+};
+if (native) {
+  document.documentElement.classList.add('native');
+  history.scrollRestoration = 'manual';
+  document.body.insertAdjacentHTML('beforeend', '<div class="track"></div>');
+  addEventListener('scroll', settle, { passive: true });
+  addEventListener('touchstart', () => (touching = true), { passive: true });
+  for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, e => { touching = e.touches.length > 0; settle(); }, { passive: true });
+}
+
 let step = -1, onStep = () => {};
 function go(n, instant) {
   n = clamp(n, 0, STEPS.length - 1);
@@ -52,13 +74,14 @@ function go(n, instant) {
   document.documentElement.style.setProperty('--accent', STEPS[n].accent);
   history.replaceState(null, '', n ? '#' + STEPS[n].id : location.pathname + location.search);
   onStep(n, instant);
+  if (native) settle();
 }
 rail.forEach((el, i) => (el.onclick = () => go(i)));
 
 /* ── One gesture = one scene. Trackpad momentum must not skip scenes. ── */
 let lockUntil = 0, lastT = 0, lastD = 0, acc = 0;
 addEventListener('wheel', e => {
-  if (dialog.open || busy || e.ctrlKey) return;
+  if (native || dialog.open || busy || e.ctrlKey) return;
   e.preventDefault();
   const now = performance.now(), dy = e.deltaMode ? e.deltaY * 30 : e.deltaY, d = Math.abs(dy);
   const fresh = now - lastT > 140;                 // a pause: new gesture
@@ -78,12 +101,13 @@ addEventListener('keydown', e => {
 });
 let touch = null;
 addEventListener('touchstart', e => { const p = e.touches[0]; touch = { x: p.clientX, y: p.clientY, card: e.target.closest('.step'), top: e.target.closest('.step')?.scrollTop }; }, { passive: true });
-addEventListener('touchmove', e => {
+const onSwipe = e => {
   if (!touch || dialog.open || busy) return;
-  const p = e.touches[0], dx = p.clientX - touch.x, dy = p.clientY - touch.y;
+  const p = e.changedTouches[0], dx = p.clientX - touch.x, dy = p.clientY - touch.y;
   if (touch.card && touch.card.scrollTop !== touch.top) { touch = null; return; }   // reading a long card, not swiping
   if (Math.abs(dy) > 36 && Math.abs(dy) > Math.abs(dx) * 1.2) { go(step + (dy < 0 ? 1 : -1)); touch = null; }
-}, { passive: true });
+};
+for (const ev of ['touchmove', 'touchend']) addEventListener(ev, onSwipe, { passive: true });   // touchend: a flick too quick for touchmove
 const fromHash = () => Math.max(0, STEPS.findIndex(s => '#' + s.id === location.hash));
 addEventListener('hashchange', () => go(fromHash()));
 

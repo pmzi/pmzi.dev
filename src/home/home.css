@@ -22,6 +22,11 @@ h1{font-size:clamp(38px,6vw,64px)} h2{font-size:clamp(28px,4vw,42px)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
+/* touch screens: see `native` in main.js */
+html.native{height:auto;overflow:visible;overscroll-behavior:auto;touch-action:pan-y}
+.native body{height:auto;overflow:visible;overscroll-behavior:auto;touch-action:pan-y}
+.track{height:1600svh}
+.native::-webkit-scrollbar{display:none}
 #gl{cursor:grab}
 .step{position:fixed;z-index:1;left:clamp(16px,5vw,72px);top:50%;width:min(420px,calc(100% - 32px));transform:translateY(calc(-50% + var(--from,40px)));opacity:0;visibility:hidden;
   transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
