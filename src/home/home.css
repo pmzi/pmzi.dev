@@ -73,5 +73,8 @@ dialog .close{position:fixed;z-index:3;top:14px;right:14px;background:#181611;co
 @keyframes pull{0%{transform:scale(.92)}70%{transform:scale(1.12);box-shadow:0 0 70px 10px var(--accent)}85%{transform:scale(1.16) rotate(-2deg)}100%{transform:scale(1.25);box-shadow:0 0 120px 40px var(--accent)}}
 dialog::backdrop{background:none}
 dialog .close{font:700 16px/1 var(--display);padding:14px 24px;border:0}
-.top{top:20px;right:24px}
-@media (max-width:760px){#open,dialog .close{font-size:15px;padding:12px 20px}.top{top:14px;right:14px}}
+.top{top:20px;right:24px;gap:12px;align-items:center}
+.blog{font:700 16px/1 var(--display);color:var(--ink);text-decoration:none;padding:12px 22px;border:2px solid var(--accent);border-radius:99px;background:var(--card);transition:border-color .5s,background .2s,color .2s,transform .2s}
+.blog:hover{background:var(--accent);color:#0b0b10;transform:scale(1.06)}
+.blog:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (max-width:760px){#open,dialog .close{font-size:15px;padding:12px 20px}.blog{font-size:15px;padding:10px 18px}.top{top:14px;right:14px}}

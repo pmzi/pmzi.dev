@@ -69,7 +69,7 @@ import { stepsHTML, railHTML, resumeHTML } from '../home/content.js';
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&amp;family=Inter:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
-  <noscript><style is:inline>html,body{height:auto;overflow:visible;overscroll-behavior:auto;touch-action:auto}#gl,.top,.rail{display:none}.step{position:static;opacity:1;visibility:visible;transform:none;max-height:none;margin:48px auto}dialog{display:block;position:static;height:auto}dialog .close{display:none}</style></noscript>
+  <noscript><style is:inline>html,body{height:auto;overflow:visible;overscroll-behavior:auto;touch-action:auto}#gl,#open,.rail{display:none}.top{position:absolute}.step{position:static;opacity:1;visibility:visible;transform:none;max-height:none;margin:48px auto}dialog{display:block;position:static;height:auto}dialog .close{display:none}</style></noscript>
   <!-- If the page script fails to load, show everything as a plain page instead of a dead one. -->
   <script is:inline>
     addEventListener('error', e => {
@@ -80,7 +80,7 @@ import { stepsHTML, railHTML, resumeHTML } from '../home/content.js';
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
 <main set:html={stepsHTML()} />
-<nav class="top"><button id="open">Resume</button></nav>
+<nav class="top" aria-label="Site"><a class="blog" href="/notes/">Blog</a><button id="open">Resume</button></nav>
 <nav class="rail" aria-label="Scenes" set:html={railHTML()} />
 <dialog aria-label="Resume"><Fragment set:html={resumeHTML()} /><button class="btn close" autofocus>Close</button></dialog>
 <script>import '../home/main.js';</script>
