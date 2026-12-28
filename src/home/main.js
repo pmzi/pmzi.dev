@@ -47,21 +47,20 @@ if (location.hash === '#resume') dialog.showModal();   // links to the previous 
    shows: swipes still pick the scene below. At rest the track sits in its middle, with room both ways, except on
    the first scene, where it sits at the top so pulling down does what the app expects. */
 const native = matchMedia('(pointer: coarse)').matches;
-let touching = false, settleTimer = 0;
-const settle = () => {
+let touching = false, settleTimer = 0, lastY = 0;
+const settle = (delay = 160) => {   // the default waits for the momentum to die down
   clearTimeout(settleTimer);
   settleTimer = setTimeout(() => {
     const top = step > 0 ? Math.round((document.documentElement.scrollHeight - innerHeight) / 2) : 0;
-    if (!touching && Math.abs(scrollY - top) > 1) scrollTo({ top, behavior: 'instant' });
-  }, 160);   // after the momentum has died down
+    if (touching || Math.abs(scrollY - top) <= 1) return;
+    lastY = top;
+    scrollTo({ top, behavior: 'instant' });
+  }, delay);
 };
 if (native) {
   document.documentElement.classList.add('native');
   history.scrollRestoration = 'manual';
   document.body.insertAdjacentHTML('beforeend', '<div class="track"></div>');
-  addEventListener('scroll', settle, { passive: true });
-  addEventListener('touchstart', () => (touching = true), { passive: true });
-  for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, e => { touching = e.touches.length > 0; settle(); }, { passive: true });
 }
 
 let step = -1, onStep = () => {};
@@ -80,10 +79,8 @@ rail.forEach((el, i) => (el.onclick = () => go(i)));
 
 /* ── One gesture = one scene. Trackpad momentum must not skip scenes. ── */
 let lockUntil = 0, lastT = 0, lastD = 0, acc = 0;
-addEventListener('wheel', e => {
-  if (native || dialog.open || busy || e.ctrlKey) return;
-  e.preventDefault();
-  const now = performance.now(), dy = e.deltaMode ? e.deltaY * 30 : e.deltaY, d = Math.abs(dy);
+function flick(dy) {
+  const now = performance.now(), d = Math.abs(dy);
   const fresh = now - lastT > 140;                 // a pause: new gesture
   const push = d > lastD * 1.5 && d > 12;          // speeding up again: a new flick inside the momentum tail
   if (fresh || Math.sign(dy) !== Math.sign(acc)) acc = 0;
@@ -91,7 +88,14 @@ addEventListener('wheel', e => {
   if (now < lockUntil) return;
   if (acc === Infinity || acc === -Infinity) { if (!push) return; acc = 0; }
   acc += dy;
-  if (Math.abs(acc) >= 24) { go(step + Math.sign(acc)); acc = Math.sign(acc) * Infinity; lockUntil = now + 420; }
+  if (Math.abs(acc) >= 24) { go(step + Math.sign(acc)); used(Math.sign(acc)); }
+}
+// this gesture has moved a scene: ignore the rest of it
+const used = dir => { acc = dir * Infinity; lastT = performance.now(); lockUntil = lastT + 420; };
+addEventListener('wheel', e => {
+  if (native || dialog.open || busy || e.ctrlKey) return;
+  e.preventDefault();
+  flick(e.deltaMode ? e.deltaY * 30 : e.deltaY);
 }, { passive: false });
 addEventListener('keydown', e => {
   if (dialog.open || busy || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -99,15 +103,29 @@ addEventListener('keydown', e => {
   const n = { ArrowDown: step + 1, ArrowRight: step + 1, PageDown: step + 1, ArrowUp: step - 1, ArrowLeft: step - 1, PageUp: step - 1, Home: 0, End: STEPS.length - 1 }[e.key] ?? (e.key === ' ' && !inControl ? step + (e.shiftKey ? -1 : 1) : null);
   if (n !== null) { e.preventDefault(); go(n); }
 });
-let touch = null;
+let touch = null, swiped = false;
 addEventListener('touchstart', e => { const p = e.touches[0]; touch = { x: p.clientX, y: p.clientY, card: e.target.closest('.step'), top: e.target.closest('.step')?.scrollTop }; }, { passive: true });
 const onSwipe = e => {
   if (!touch || dialog.open || busy) return;
   const p = e.changedTouches[0], dx = p.clientX - touch.x, dy = p.clientY - touch.y;
   if (touch.card && touch.card.scrollTop !== touch.top) { touch = null; return; }   // reading a long card, not swiping
-  if (Math.abs(dy) > 36 && Math.abs(dy) > Math.abs(dx) * 1.2) { go(step + (dy < 0 ? 1 : -1)); touch = null; }
+  if (Math.abs(dy) > 36 && Math.abs(dy) > Math.abs(dx) * 1.2) { const dir = dy < 0 ? 1 : -1; go(step + dir); used(dir); swiped = true; touch = null; }
 };
 for (const ev of ['touchmove', 'touchend']) addEventListener(ev, onSwipe, { passive: true });   // touchend: a flick too quick for touchmove
+if (native) {
+  addEventListener('touchstart', () => { touching = true; swiped = false; }, { passive: true });
+  for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, e => {
+    touching = e.touches.length > 0;
+    settle(swiped ? 0 : undefined);   // after a swipe, stop the glide at once
+  }, { passive: true });
+  // Some scrolling comes without touch events: a finger that lands during a glide, a trackpad, iPhone Mirroring.
+  addEventListener('scroll', () => {
+    const y = Math.max(0, scrollY), dy = y - lastY;   // the bounce at the top is not a swipe
+    lastY = y;
+    if (dy && !touching && !dialog.open && !busy) flick(dy);
+    settle();
+  }, { passive: true });
+}
 const fromHash = () => Math.max(0, STEPS.findIndex(s => '#' + s.id === location.hash));
 addEventListener('hashchange', () => go(fromHash()));
 
