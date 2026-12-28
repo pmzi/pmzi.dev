@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { renderCard, pngResponse } from '../../lib/og';
 
-// Share card for the hand-written home page (public/index.html).
+// Share card for the home page (index.astro).
 export const GET: APIRoute = async () =>
   pngResponse(await renderCard({
     brand: 'pmzi.dev',

@@ -1,6 +1,7 @@
 # pmzi.dev
 
-Personal site. The home page (`/`) is hand-written HTML in `public/`.
+Personal site. The home page (`/`) is `src/pages/index.astro`: a three.js scene per flick, with its text in
+`src/home/content.js` and its drawings in `src/home/shapes.js`.
 The blog is an [Astro](https://astro.build) static site: Markdown posts in `src/content/posts/`
 built to plain HTML. Posts live at `pmzi.dev/notes/<slug>/`. The post index is at `/notes/`.
 
@@ -45,9 +46,9 @@ comment). It exercises the TL;DR, headings and a code block. Delete it before pu
 ## Deployment (Cloudflare Pages)
 
 Single project on pmzi.dev. Framework preset: Astro (or None). Build command: `npm run build`.
-Build output directory: `dist`. Files in `public/` (home, `404.html`,
+Build output directory: `dist`. Files in `public/` (`404.html`,
 `robots.txt`, `assets/`) are copied into `dist/` unchanged. The sitemap is generated
-at `/sitemap-index.xml` (the home page is added by hand in `astro.config.mjs`).
+at `/sitemap-index.xml`.
 
 ## Deploy (GitHub Actions to Cloudflare Workers)
 

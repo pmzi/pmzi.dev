@@ -1,0 +1,82 @@
+---
+// The home page. Text: src/home/content.js. Picture and navigation: src/home/main.js.
+import '../home/home.css';
+import { stepsHTML, railHTML, resumeHTML } from '../home/content.js';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pouya MozaffarMagham | Software Engineer in Vancouver</title>
+  <meta name="description" content="Senior software engineer in Vancouver, at Shopify: billing, pricing, fraud prevention and disputes. Before that: BrowseAI, Divar, Balad, Cafe Bazaar.">
+  <meta name="author" content="Pouya MozaffarMagham">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="theme-color" content="#05060b">
+  <link rel="canonical" href="https://pmzi.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="pmzi.dev">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="Pouya MozaffarMagham | Software Engineer in Vancouver">
+  <meta property="og:description" content="I work where the money moves: billing, pricing, fraud prevention and disputes at Shopify.">
+  <meta property="og:url" content="https://pmzi.dev/">
+  <meta property="og:image" content="https://pmzi.dev/og/default.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pouya MozaffarMagham, software engineer in Vancouver">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pmzi.dev/og/default.png">
+  <meta name="twitter:title" content="Pouya MozaffarMagham | Software Engineer in Vancouver">
+  <meta name="twitter:description" content="I work where the money moves: billing, pricing, fraud prevention and disputes at Shopify.">
+  <script is:inline type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://pmzi.dev/#person",
+        "name": "Pouya MozaffarMagham",
+        "url": "https://pmzi.dev/",
+        "jobTitle": "Senior Software Engineer",
+        "worksFor": { "@type": "Organization", "name": "Shopify" },
+        "homeLocation": {
+          "@type": "Place",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Vancouver",
+            "addressRegion": "BC",
+            "addressCountry": "CA"
+          }
+        },
+        "sameAs": [
+          "https://github.com/pmzi",
+          "https://www.linkedin.com/in/pomzi"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://pmzi.dev/#website",
+        "url": "https://pmzi.dev/",
+        "name": "pmzi.dev",
+        "inLanguage": "en",
+        "publisher": { "@id": "https://pmzi.dev/#person" }
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFF0A8'/%3E%3Cpath d='M20 50V16h14a11 11 0 0 1 0 22H20' fill='none' stroke='%231F1B12' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&amp;family=Inter:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+  <noscript><style is:inline>html,body{height:auto;overflow:auto;touch-action:auto}#gl,.top,.rail{display:none}.step{position:static;opacity:1;visibility:visible;transform:none;max-height:none;margin:48px auto}dialog{display:block;position:static;height:auto}dialog .close{display:none}</style></noscript>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<main set:html={stepsHTML()} />
+<nav class="top"><button id="open">Resume</button></nav>
+<nav class="rail" aria-label="Scenes" set:html={railHTML()} />
+<dialog aria-label="Resume"><Fragment set:html={resumeHTML()} /><button class="btn close" autofocus>Close</button></dialog>
+<script>import '../home/main.js';</script>
+</body>
+</html>

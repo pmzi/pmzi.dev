@@ -13,8 +13,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     react(),
-    // The home page (/) is hand-written HTML in public/, so Astro can't see it.
-    sitemap({ customPages: ['https://pmzi.dev/'] }),
+    sitemap(),
   ],
   markdown: {
     shikiConfig: {
