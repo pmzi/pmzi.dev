@@ -1,0 +1,19 @@
+---
+// One simple sentence at the high level, and the questions hiding inside it.
+const questions = ['which network?', 'who earns what?', 'which card?', 'what risk?', 'what if it is disputed?', 'what does it really cost?'];
+---
+<figure class="deeper">
+  <p class="label">high level</p>
+  <p class="top">a customer paid by card</p>
+  <p class="label">in depth</p>
+  <div class="grid">{questions.map((q) => <span>{q}</span>)}</div>
+</figure>
+
+<style>
+  .deeper { background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 20px; text-align: center; }
+  .label { color: var(--muted); font-size: 13px; text-align: left; }
+  .top { background: var(--primary); color: var(--ground); font-weight: 700; border-radius: 4px; padding: 12px; margin-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid span { border: 1px solid var(--primary); border-radius: 4px; padding: 10px 8px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+</style>

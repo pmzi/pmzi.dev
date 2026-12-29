@@ -1,0 +1,34 @@
+---
+// Two roles moving from separate to overlapping.
+const stages = [
+  { caption: 'before', a: 52, b: 164, alt: 'Decide and build are two separate circles.' },
+  { caption: 'now', a: 72, b: 144, alt: 'The decide and build circles start to overlap.' },
+  { caption: 'next', a: 90, b: 126, alt: 'The decide and build circles are almost one.' },
+];
+---
+<figure class="merge">
+  {stages.map(({ caption, a, b, alt }) => (
+    <div class="stage">
+      <svg viewBox="0 0 216 140" role="img" aria-label={alt}>
+        <circle cx={a} cy="82" r="46" />
+        <circle cx={b} cy="82" r="46" />
+        <text x={a - 12} y="22">decide</text>
+        <text x={b + 12} y="22">build</text>
+      </svg>
+      <p class="cap">{caption}</p>
+    </div>
+  ))}
+</figure>
+
+<style>
+  .merge {
+    background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 6px;
+    padding: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .stage { min-width: 0; }
+  svg { display: block; width: 100%; max-width: 240px; height: auto; margin-inline: auto; }
+  circle { fill: var(--primary); fill-opacity: 0.28; stroke: var(--primary); }
+  text { fill: var(--ink); font-size: 13px; text-anchor: middle; }
+  .cap { color: var(--muted); font-size: 13px; line-height: 20px; text-align: center; }
+  @media (max-width: 640px) { .merge { grid-template-columns: 1fr; gap: 20px; } }
+</style>

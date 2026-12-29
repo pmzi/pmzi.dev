@@ -1,0 +1,52 @@
+---
+// Same map twice: one engineer sees a single node, the other sees how everything connects.
+const nodes = [
+  { id: 'customers', x: 160, y: 34 },
+  { id: 'revenue', x: 62, y: 84 },
+  { id: 'pricing', x: 258, y: 84 },
+  { id: 'my code', x: 160, y: 134 },
+  { id: 'product', x: 62, y: 184 },
+  { id: 'systems', x: 258, y: 184 },
+];
+const links = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [3, 4], [3, 5], [1, 4], [2, 5], [4, 5]];
+const panels = [
+  { caption: 'in the corner', wide: false, alt: 'Only "my code" is visible. Everything around it is dark.' },
+  { caption: 'with context', wide: true, alt: '"My code" connected to customers, revenue, pricing, product and systems.' },
+];
+---
+<figure class="map">
+  {panels.map(({ caption, wide, alt }) => (
+    <div class="panel">
+      <p class="cap">{caption}</p>
+      <svg viewBox="0 0 320 226" role="img" aria-label={alt}>
+        {wide && links.map(([a, b]) => (
+          <line x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} />
+        ))}
+        {nodes.map((n) => {
+          const mine = n.id === 'my code';
+          return (
+            <g class:list={['node', { mine, unseen: !wide && !mine }]}>
+              <rect x={n.x - 48} y={n.y - 16} width="96" height="32" rx="4" />
+              <text x={n.x} y={n.y + 5}>{wide || mine ? n.id : '?'}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  ))}
+</figure>
+
+<style>
+  .map { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .panel { background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 6px; padding: 14px 12px; min-width: 0; }
+  .cap { color: var(--muted); font-size: 13px; line-height: 20px; padding-inline: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  line { stroke: var(--primary); stroke-opacity: 0.45; }
+  rect { fill: var(--code-bg); stroke: var(--primary); }
+  text { fill: var(--ink); font-size: 14px; text-anchor: middle; }
+  .mine rect { fill: var(--primary); }
+  .mine text { fill: var(--ground); font-weight: 700; }
+  .unseen rect { stroke: var(--hairline); stroke-dasharray: 3 4; }
+  .unseen text { fill: var(--muted); }
+  @media (max-width: 640px) { .map { grid-template-columns: 1fr; } }
+</style>

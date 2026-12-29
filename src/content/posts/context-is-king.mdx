@@ -1,0 +1,51 @@
+---
+title: Context is king in the age of AI
+date: 2026-12-28
+layer: beyond
+tldr: "Knowing the high level used to be enough. Now we can go deep on everything around our work, and the details are where the good decisions come from."
+---
+
+import WholePicture from '../../components/context-post/WholePicture.astro';
+import GoingDeeper from '../../components/context-post/GoingDeeper.astro';
+import OneSystem from '../../components/context-post/OneSystem.astro';
+import DecideAndBuild from '../../components/context-post/DecideAndBuild.astro';
+
+Context has always mattered in engineering. The product, the business and the reasons behind a decision all shape what good work looks like. But there is only so much time, so for most things around our code, the high level had to be enough.
+
+With AI, it doesn't have to be. Everything is learnable now, and in real depth. That makes context matter a lot more than before.
+
+## The corner and the whole picture
+
+<WholePicture />
+
+Give two engineers the same task. The one in the corner asks how to build it. The one with context also asks whether it should be built, what it will affect, and whether there is a simpler way to get the same result.
+
+Both can write good code. Only one of them can change the direction.
+
+## An example: payments
+
+Payments look simple at a high level, but there is a lot going on underneath. This is a simplified example:
+
+<GoingDeeper />
+
+Take interchange, one of the fees inside a card payment. From far away, it's just a cost. Up close, it changes with the network, the card and the way someone pays, and each network has its own way of doing things.
+
+It's easy to treat those differences as details. But they shape how a product is priced, how payments are collected, and what is worth building next.
+
+## It's all connected
+
+Depth in one area is useful. Seeing how the areas connect is even better. Payments, fraud, disputes and pricing can look like four separate problems, but each one affects the next.
+
+<OneSystem />
+
+Change one and the others move. That is hard to see from inside only one of them, and it's true for most products, not just payments.
+
+## Where this goes
+
+I think the line between the people who decide and the people who build is going to fade. Building keeps getting easier. Knowing what is worth building does not.
+
+<DecideAndBuild />
+
+The engineers who shape what comes next will be the ones who can hold the whole picture, from the business down to the lowest layer, and make a call. We are in a very good position to be those people, because we already know how things work in depth.
+
+And I think we have to be. Engineers who only do what they're told are going to go obsolete.

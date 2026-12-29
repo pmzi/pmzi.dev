@@ -1,0 +1,28 @@
+---
+// Four areas, each one feeding the next, ending where it started.
+const steps = [
+  { from: 'payments', to: 'fraud', why: 'every payment method carries a different risk' },
+  { from: 'fraud', to: 'disputes', why: 'the fraud you miss comes back as a dispute' },
+  { from: 'disputes', to: 'pricing', why: 'what you lose has to be covered by the price' },
+  { from: 'pricing', to: 'payments', why: 'the price decides which methods make sense' },
+];
+---
+<figure class="loop">
+  {steps.map(({ from, to, why }) => (
+    <div class="row-step">
+      <p class="pair"><span>{from}</span><i aria-hidden="true"></i><span class="to">{to}</span></p>
+      <p class="why">{why}</p>
+    </div>
+  ))}
+</figure>
+
+<style>
+  .loop { background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 14px; font-size: 13px; line-height: 20px; }
+  .row-step { display: grid; grid-template-columns: 232px 1fr; gap: 20px; align-items: center; }
+  .pair { display: grid; grid-template-columns: 96px 1fr 96px; align-items: center; }
+  .pair span { border: 1px solid var(--primary); border-radius: 4px; padding: 4px 0; text-align: center; }
+  .pair .to { background: var(--primary); color: var(--ground); font-weight: 700; }
+  .pair i { border-top: 1px solid var(--primary); }
+  .why { color: var(--muted); }
+  @media (max-width: 640px) { .loop { gap: 20px; } .row-step { grid-template-columns: 1fr; gap: 6px; } }
+</style>

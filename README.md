@@ -38,10 +38,7 @@ module.exports = {}
 ````
 
 The build **fails** if a slug isn't lowercase kebab-case. MDX (`.mdx`) and React are
-installed, so a post can import components later; nothing uses them yet.
-
-The one post in `src/content/posts/` is a **test post** (it starts with a `PLACEHOLDER POST`
-comment). It exercises the TL;DR, headings and a code block. Delete it before publishing real writing.
+installed, so a post can import components (see `context-is-king.mdx`).
 
 ## Deployment (Cloudflare Pages)
 
